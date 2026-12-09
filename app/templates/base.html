@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{% block title %}Quiz Wooclap{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css" />
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div style="font-size:20px">🧠</div>
+    <div>
+      <div style="display:flex;align-items:center;gap:8px"><h1>{% block header_title %}Quiz Wooclap{% endblock %}</h1>{% block extra_header %}{% endblock %}</div>
+      <p>{% block header_sub %}Generador de cuestionarios con IA · LTI 1.1{% endblock %}</p>
+    </div>
+  </header>
+  {% block flash %}{% endblock %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="/static/tools.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

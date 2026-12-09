@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Administración{% endblock %}
+{% block header_title %}⚙️ Consola de administración{% endblock %}
+{% block header_sub %}Configura LAMB y LTI, y obtén la URL de lanzamiento{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col" style="flex:1 1 auto">
+    <a href="/tools/quiz?session={{ session_token if session_token else '' }}" class="btn btn-sm" style="text-decoration:none">← Volver a herramienta</a>
+    <form action="/admin/logout" method="post" style="display:inline"><button class="btn btn-sm" type="submit">Cerrar sesión admin</button></form>
+  </div>
+</div>
+
+{% if not configured %}
+<div class="alert">La herramienta no está configurada. Rellena los valores abajo y guárdalos.</div>
+{% else %}
+<div class="okbox">Configuración guardada. La herramienta está lista para recibir lanzamientos LTI.</div>
+{% endif %}
+
+{% if saved %}
+<div class="okbox">Ajustes guardados correctamente.</div>
+{% endif %}
+
+<div class="card">
+  <div style="font-size:13px;font-weight:700;margin-bottom:10px">URL de lanzamiento LTI</div>
+  <div class="result-note" style="max-height:none">{{ lti_launch_url }}</div>
+  <div class="hint">Consumer key y secreto compartido: configúralos igual en el LMS y aquí.</div>
+</div>
+
+<div class="card">
+  <div style="font-size:13px;font-weight:700;margin-bottom:10px">Ajustes de ejecución</div>
+  <form id="settings-form">
+    <label>URL base de LAMB <span class="badge {% if settings.lamb_api_base_set %}bg-alta{% else %}bg-baja{% endif %}">{% if settings.lamb_api_base_set %}configurado{% else %}pendiente{% endif %}</span></label>
+    <input type="text" name="lamb_api_base" value="{{ settings.lamb_api_base }}" placeholder="http://localhost:9099" />
+
+    <label>Clave de API de LAMB <span class="badge {% if settings.lamb_api_key_set %}bg-alta{% else %}bg-baja{% endif %}">{% if settings.lamb_api_key_set %}configurada{% else %}pendiente{% endif %}</span></label>
+    <input type="password" name="lamb_api_key" placeholder="•••••••• (deja en blanco para no cambiar)" />
+
+    <label>Consumer key LTI <span class="badge {% if settings.lti_consumer_key_set %}bg-alta{% else %}bg-baja{% endif %}">{% if settings.lti_consumer_key_set %}configurada{% else %}pendiente{% endif %}</span></label>
+    <input type="text" name="lti_consumer_key" value="{{ settings.lti_consumer_key }}" />
+
+    <label>Secreto compartido LTI <span class="badge {% if settings.lti_secret_set %}bg-alta{% else %}bg-baja{% endif %}">{% if settings.lti_secret_set %}configurado{% else %}pendiente{% endif %}</span></label>
+    <input type="password" name="lti_secret" placeholder="•••••••• (deja en blanco para no cambiar)" />
+
+    <label>URL base de IA <span class="badge {% if settings.ia_base_url_set %}bg-alta{% else %}bg-baja{% endif %}">{% if settings.ia_base_url_set %}configurada{% else %}pendiente{% endif %}</span></label>
+    <input type="text" name="ia_base_url" value="{{ settings.ia_base_url }}" placeholder="https://ia.upc.edu/api/v1" />
+
+    <label>API Key de IA <span class="badge {% if settings.ia_api_key_set %}bg-alta{% else %}bg-baja{% endif %}">{% if settings.ia_api_key_set %}configurada{% else %}pendiente{% endif %}</span></label>
+    <input type="password" name="ia_api_key" placeholder="•••••••• (deja en blanco para no cambiar)" />
+
+    <label>Modelo de IA <span class="badge {% if settings.ia_model_set %}bg-alta{% else %}bg-baja{% endif %}">{% if settings.ia_model_set %}configurado{% else %}pendiente{% endif %}</span></label>
+    <input type="text" name="ia_model" value="{{ settings.ia_model }}" placeholder="gemini-..." />
+
+    <div class="hint">Los campos de contraseña se dejan en blanco para mantener el valor actual.</div>
+    <button class="btn pri" type="submit">Guardar ajustes</button>
+  </form>
+  <div id="admin-msg" class="small" style="margin-top:8px"></div>
+</div>
+<script>
+  document.getElementById("settings-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = new FormData(e.target);
+    const res = await fetch("/admin/settings", { method: "POST", body: form });
+    if (res.ok) {
+      document.getElementById("admin-msg").textContent = "Guardado.";
+      document.getElementById("admin-msg").className = "small ok";
+      setTimeout(() => location.reload(), 600);
+    } else {
+      document.getElementById("admin-msg").textContent = "Error al guardar.";
+      document.getElementById("admin-msg").className = "small bad";
+    }
+  });
+</script>
+{% endblock %}
